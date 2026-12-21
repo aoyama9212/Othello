@@ -27,17 +27,80 @@ import { styles } from './styles';
 // ========================================
 
 function App() {
+
+
+
+// TEST_AREA -----------------------------
+
+
+        const test = [
+          [1, 2, 3],
+          [4, 5, 6],
+        ];
+
+        //console.log('array1 → ' + test);
+
+        // 1行ずつコピーする
+        const copied = test.map(line => [...line]);
+
+        //console.log('array2 → ' + copied);
+
+        /*
+
+        array1 → 1,2,3,4,5,6
+        array2 → 1,2,3,4,5,6
+
+
+// TEST_AREA -----------------------------*/
+
+
+
+
+
+
+
   // ========================================
   // state（状態変数）
   // ========================================
 
   // 盤面
-  const [s__board, set__board] = useState<Board>(
-    c__INITIAL_BOARD.map(line => [...line]),
-  );
+  /*
+    - s__board：現在の盤面
+    - set__board：盤面を変更するスイッチ
+    - Board：盤面の型
+    - useState：stateを管理する仕組み
+  */
+
+    //console.log(c__INITIAL_BOARD);
+
+
+
+        const [s__board, set__board] = useState<Board>(
+          // 配列を取り出して1行ずつコピーする
+          c__INITIAL_BOARD.map(line => [...line]),
+        );
+/*
+                  // stateに保存された値をconsole.logで見る方法
+                  useEffect(() => {
+                    console.log('s__board →', s__board);
+                  }, []);
+*/
+
+
+
+
 
   // 現在のプレイヤー
   const [s__currentPlayer, set__currentPlayer] = useState<Player>('B');
+
+/*
+                  useEffect(() => {
+                    console.log('s__currentPlayer →', s__currentPlayer); // B
+                  }, []);
+*/
+
+
+
 
   // メッセージ
   const [s__message, set__message] = useState('黒の番です');
@@ -50,28 +113,64 @@ function App() {
   // ========================================
 
   useEffect(() => {
-    // 白の番でなければ何もしない
+    // W = 白(コンピュータ)の番ではない、またはゲーム終了なら何もしない
+    // s__currentPlayer / 現在のプレイヤーが 'W' ではない
+    // s__isGameOver / ゲームが終了
     if (s__currentPlayer !== 'W' || s__isGameOver) {
       return;
     }
 
     // 少し待ってからCPUが石を置く
     const timer = setTimeout(() => {
+      /*
+        - row：行番号
+        - col：列番号
+        - number：数値
+
+        配列の中に次のようなオブジェクトを入れるという意味
+        (例)
+            [
+              { row: 2, col: 3 },
+              { row: 4, col: 5 },
+            ]
+      */
+
+      // 最後の {hoge: number;}[] の [] は「この型の配列ですよ」
+      //
+      // 毎回空の配列を作る（前回のデータは引き継がない）
       const validMoves: { row: number; col: number }[] = [];
 
-      // 置ける場所をすべて探す
-      for (let row = 0; row < 8; row++) {
-        for (let col = 0; col < 8; col++) {
-          if (checkValidMove(s__board, row, col, 'W')) {
-            validMoves.push({ row, col });
-          }
-        }
-      }
+      console.log('validMoves1 →', validMoves);
+   
+     /*
+        この時点では、まだ下の for 文が実行されていないので、表示結果は [] になる。
+
+        その後、for 文で push() していく。
+      */
+
+// 置ける場所をすべて探す
+for (let row = 0; row < 8; row++) {
+  for (let col = 0; col < 8; col++) {
+    if (checkValidMove(s__board, row, col, 'W')) {
+      validMoves.push({ row, col });
+
+      console.log(`白が置ける → row:${row}, col:${col}`);
+    }
+  }
+}
+
+console.log('白が置ける場所 →', validMoves);
+console.log('置ける箇所の数 →', validMoves.length);
 
       // 白CPUが置ける場所がない場合
       if (validMoves.length === 0) {
 
         // 黒が置けるなら、白はパスして黒の番へ
+        /*
+          - 'B' = Black（黒）
+          - 'W' = White（白）
+        */
+
         if (checkHasValidMove(s__board, 'B')) {
           set__currentPlayer('B');
           set__message('白CPUはパス！黒の番です');
