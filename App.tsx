@@ -1,5 +1,13 @@
+// ========================================
+// React本体の機能（Hooks）
+// useEffect、useStateを使用する
+// ========================================
+import { useEffect, useState, useRef } from 'react';
 
-import { useEffect, useState } from 'react';
+// ========================================
+// React Nativeのコンポーネント
+// スマホ画面を作る（View、Textなど）
+// ========================================
 import {
   Pressable,
   StatusBar,
@@ -7,19 +15,29 @@ import {
   View,
 } from 'react-native';
 
+// ========================================
+// 自分で作ったconfig.tsから読み込む
+// 型・定数
+// ========================================
 import {
-  c__INITIAL_BOARD,
-  type Board,
-  type Player,
+  c__INITIAL_BOARD, // 定数
+  c__test1,          // test 定数
+  type Board,        // 型
+  type Player,       // 型
+  type Aoyama,       // 型
 } from './config';
 
+// ========================================
+// 自分で作ったfunctions.tsから読み込む
+// 関数
+// ========================================
 import {
   checkValidMove,
   placeStone,
   checkHasValidMove,
   countStones,
 } from './functions';
-
+//------------------------------------------------------------
 import { styles } from './styles';
 
 // ========================================
@@ -28,9 +46,16 @@ import { styles } from './styles';
 
 function App() {
 
+  useEffect(() => {
+    console.log('さっきの表示されるかテスト →', c__test1);
 
+    // testName - 定数名
+    // Aoyama - 型
+    // 'aoyama' - 代入する値
+    const testName: Aoyama = 'aoyama';
 
-// TEST_AREA -----------------------------
+    console.log(testName);
+  }, []);
 
 
         const test = [
@@ -40,24 +65,16 @@ function App() {
 
         //console.log('array1 → ' + test);
 
-        // 1行ずつコピーする
+        // --------------------------------------------------------
+        // line → 1行取得
+        // [...line] → その1行の中身を使って、新しい配列を作る
+        // 最後の行まで繰り返す
         const copied = test.map(line => [...line]);
+        // --------------------------------------------------------
 
         //console.log('array2 → ' + copied);
-
-        /*
-
-        array1 → 1,2,3,4,5,6
-        array2 → 1,2,3,4,5,6
-
-
-// TEST_AREA -----------------------------*/
-
-
-
-
-
-
+        // array1 → 1,2,3,4,5,6
+        //array2 → 1,2,3,4,5,6
 
   // ========================================
   // state（状態変数）
@@ -71,39 +88,47 @@ function App() {
     - useState：stateを管理する仕組み
   */
 
-    //console.log(c__INITIAL_BOARD);
+  /*
+    console.log(c__INITIAL_BOARD);
+  */
 
-
-
-        const [s__board, set__board] = useState<Board>(
-          // 配列を取り出して1行ずつコピーする
-          c__INITIAL_BOARD.map(line => [...line]),
-        );
+  const [s__board, set__board] = useState<Board>(
+    // 配列を取り出して1行ずつコピーする
+    c__INITIAL_BOARD.map(line => [...line]),
+  );
 /*
-                  // stateに保存された値をconsole.logで見る方法
-                  useEffect(() => {
-                    console.log('s__board →', s__board);
-                  }, []);
+  // stateに保存された値をconsole.logで見る方法
+  useEffect(() => {
+    console.log('s__board →', s__board);
+  }, []);
 */
-
-
-
-
 
   // 現在のプレイヤー
   const [s__currentPlayer, set__currentPlayer] = useState<Player>('B');
 
+  useEffect(() => {
+    console.log('s__currentPlayer →', s__currentPlayer);
+  }, []);
+
 /*
-                  useEffect(() => {
-                    console.log('s__currentPlayer →', s__currentPlayer); // B
-                  }, []);
+  useEffect(() => {
+    console.log('s__currentPlayer →', s__currentPlayer); // B
+  }, []);
 */
 
-
-
+/*
+  console.log('今→' + s__currentPlayer);
+*/
 
   // メッセージ
   const [s__message, set__message] = useState('黒の番です');
+
+/*
+  useEffect(() => {
+    console.log(s__message);
+  }, []);
+*/
+
 
   // ゲーム終了判定
   const [s__isGameOver, set__isGameOver] = useState(false);
@@ -113,14 +138,30 @@ function App() {
   // ========================================
 
   useEffect(() => {
-    // W = 白(コンピュータ)の番ではない、またはゲーム終了なら何もしない
-    // s__currentPlayer / 現在のプレイヤーが 'W' ではない
-    // s__isGameOver / ゲームが終了
-    if (s__currentPlayer !== 'W' || s__isGameOver) {
+
+    if (s__currentPlayer === 'W'){
+      console.log('現在のプレイヤー白だよ');
+    }else{
+      console.log('現在のプレイヤー黒だよ');
+    }
+
+    // currentPlayer = 現在のプレイヤー
+
+    // s__currentPlayer / 現在のプレイヤーが 'B' である
+    // または
+    // s__isGameOver / ゲームが終了している
+
+    // 黒の番、またはゲーム終了なら何もしない
+    if (s__currentPlayer === 'B' || s__isGameOver) {
       return;
     }
 
+    // ここから下は白の番、かつ、ゲームオーバーでない場合の処理
+
+
+    // CPU = コンピュータ
     // 少し待ってからCPUが石を置く
+    //  }, 500); = 0.5秒後に実行
     const timer = setTimeout(() => {
       /*
         - row：行番号
@@ -148,19 +189,19 @@ function App() {
         その後、for 文で push() していく。
       */
 
-// 置ける場所をすべて探す
-for (let row = 0; row < 8; row++) {
-  for (let col = 0; col < 8; col++) {
-    if (checkValidMove(s__board, row, col, 'W')) {
-      validMoves.push({ row, col });
+      // 置ける場所をすべて探す
+      for (let row = 0; row < 8; row++) { // 行
+        for (let col = 0; col < 8; col++) { // 列
+          if (checkValidMove(s__board, row, col, 'W')) {
+            validMoves.push({ row, col });
 
-      console.log(`白が置ける → row:${row}, col:${col}`);
-    }
-  }
-}
+            console.log(`白が置ける → row:${row}, col:${col}`);
+          }
+        }
+      }
 
-console.log('白が置ける場所 →', validMoves);
-console.log('置ける箇所の数 →', validMoves.length);
+      console.log('白が置ける場所 →', validMoves);
+      console.log('置ける箇所の数 →', validMoves.length);
 
       // 白CPUが置ける場所がない場合
       if (validMoves.length === 0) {
@@ -271,8 +312,29 @@ console.log('置ける箇所の数 →', validMoves.length);
     );
 
     // 次のプレイヤー
-    const nextPlayer: Player =
-      s__currentPlayer === 'B' ? 'W' : 'B';
+    // const nextPlayer: Player =
+    // カレントプレイヤー / 現在のプレイヤー（今の番の人）は黒？白？
+    // s__currentPlayer === 'B' ? 'W' : 'B';
+
+
+
+    // --------------------------------------------------------------------
+
+    // 相手プレイヤーを入れる変数
+    // 型を定義した変数
+    let nextPlayer: Player | '初期値の空' = '初期値の空';
+
+    // 現在のプレイヤーは黒？
+    if (s__currentPlayer === 'B') {
+      // 黒なら相手は白
+      nextPlayer = 'W';
+    } else {
+      // 白なら相手は黒
+      nextPlayer = 'B';
+    }
+
+    // --------------------------------------------------------------------
+
 
     // 次のプレイヤーが置ける場所を持っているか確認
     if (checkHasValidMove(newBoard, nextPlayer)) {
@@ -331,6 +393,21 @@ console.log('置ける箇所の数 →', validMoves.length);
   // 画面表示
   // ========================================
 
+
+
+// レンダリングの回数を数える。
+// stateに保存すると、変更のたびに再レンダリングが発生して無限ループになる。
+// useRefに保存する。
+const renderCount = useRef(0);
+
+// レンダリングのたびに1増やす
+renderCount.current++;
+
+console.log(renderCount.current + '回目のレンダリングです');
+console.log('-----------------------------');
+console.log(s__board);
+console.log('-----------------------------');
+
   return (
     <View style={styles.container}>
       <StatusBar hidden />
@@ -347,13 +424,29 @@ console.log('置ける箇所の数 →', validMoves.length);
 
       {/* 盤面 */}
       <View style={styles.board}>
-        {s__board.map((line, row) => (
-          <View key={row} style={styles.row}>
-            {line.map((cell, col) => (
+
+
+
+
+        {/* これで1マス ---------------------------------------------------------       
+            - line：現在取り出した1行分の配列
+            - row_index：行番号
+        */}
+
+
+
+        {s__board.map((line, row_index) => (
+          <View key={row_index} style={styles.row}>
+
+            {/* ---------------------------------------------------------       
+                - line：現在取り出した1行分の配列
+                - col_index：列番号
+            */}
+            {line.map((cell, col_index) => (
               <Pressable
-                key={`${row}-${col}`}
+                key={`${row_index}-${col_index}`}
                 style={styles.cell}
-                onPress={() => handleCellPress(row, col)}
+                onPress={() => handleCellPress(row_index, col_index)}
               >
                 {cell !== null && (
                   <View
@@ -369,6 +462,10 @@ console.log('置ける箇所の数 →', validMoves.length);
             ))}
           </View>
         ))}
+        {/* これで1マス --------------------------------------------------------- */}
+
+
+
       </View>
 
       {/* リプレイボタン */}

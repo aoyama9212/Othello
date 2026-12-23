@@ -20,23 +20,42 @@ const DIRECTIONS = [
 // ========================================
 
 export const checkValidMove = (
-  board: (Player | null)[][],
-  row: number,
-  col: number,
-  currentPlayer: Player,
-): boolean => {
+
+    
+
+  // Player または null の2次元配列（オセロ盤面）
+  val_1: (Player | null)[][],
+
+  // 数字（行番号）
+  val_2: number,
+
+  // 数字（列番号）
+  val_3: number,
+
+  // 'B' または 'W'（現在のプレイヤー）
+  val_4: Player,
+): boolean => { // 返り値の型
+
+    console.log('testだよ');
+
   // すでに石があるマスには置けない
-  if (board[row][col] !== null) {
+  if (val_1[val_2][val_3] !== null) {
     return false;
   }
 
   // 相手の石
-  const opponent: Player = currentPlayer === 'B' ? 'W' : 'B';
+  /*
+    : Player    Player型（BまたはW）
+    val_4 === 'B'    現在のプレイヤーは黒？
+    ? 'W'            黒なら相手は白
+    : 'B'            黒でなければ相手は黒
+  */
+  const opponent: Player = val_4 === 'B' ? 'W' : 'B';
 
   // 8方向を順番に調べる
   for (const [directionRow, directionCol] of DIRECTIONS) {
-    let nextRow = row + directionRow;
-    let nextCol = col + directionCol;
+    let nextRow = val_2 + directionRow;
+    let nextCol = val_3 + directionCol;
 
     let foundOpponent = false;
 
@@ -48,12 +67,12 @@ export const checkValidMove = (
       nextCol < 8
     ) {
       // 相手の石があれば先へ進む
-      if (board[nextRow][nextCol] === opponent) {
+      if (val_1[nextRow][nextCol] === opponent) {
         foundOpponent = true;
       }
       // 自分の石があれば、相手の石を挟めた
       else if (
-        board[nextRow][nextCol] === currentPlayer &&
+        val_1[nextRow][nextCol] === val_4 &&
         foundOpponent
       ) {
         return true;
@@ -133,16 +152,29 @@ export const placeStone = (
 // ========================================
 // 石を置ける場所があるか判定
 // ========================================
+/*
+    1次元配列
+    const val_1: number[] = [1, 2, 3];
 
-export const checkHasValidMove = (
-  board: (Player | null)[][],
-  currentPlayer: Player,
-): boolean => {
+    2次元配列（行と列）
+    const val_2: number[][] = [
+    [1, 2, 3],
+    [4, 5, 6],
+    ];
+*/
+export const checkHasValidMove = ( // checkHasValidMove関数
+  // 第一引数
+  // 型はPlayer または null　の2次元配列
+  val_1: (Player | null)[][],
+  // 第二引数
+  // 型はPlayer
+  val_2: Player,
+): boolean => { //返り値の型
   // 盤面のすべてのマスを調べる
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
       // 置ける場所が1つでもあれば true
-      if (checkValidMove(board, row, col, currentPlayer)) {
+      if (checkValidMove(val_1, row, col, val_2)) {
         return true;
       }
     }
