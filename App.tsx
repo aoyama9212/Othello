@@ -325,6 +325,8 @@ for (let y = 0; y < 8; y++) { // Y座標
     if (!checkValidMove(s__board, y, x, s__currentPlayer)) {
       return;
     }
+    //------------------------------------------------------------
+    // 今タップしたマスに石を置けるときだけ、↓↓↓↓↓↓の処理を実行
 
     // 石を置いて相手の石を裏返す
     const newBoard = placeStone(
