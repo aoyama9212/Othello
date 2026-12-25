@@ -22,6 +22,7 @@ import {
 import {
   c__INITIAL_BOARD, // 定数
   c__test1,          // test 定数
+  c__test2,          // test 定数
   type Board,        // 型
   type Player,       // 型
   type Aoyama,       // 型
@@ -46,15 +47,39 @@ import { styles } from './styles';
 
 function App() {
 
+
+          // 分割代入テスト ------------------------------------------
+          const array = [
+            [10, 20],
+            [30, 40],
+          ];
+
+          let i = 0;
+          let c = 0;
+          let d = 0;
+          for (const [a, b] of array) {
+            console.log(i);
+            console.log('配列のテスト');
+            c = a;
+            d = b;
+            i++;
+          }
+          console.log('forの外');
+          console.log(c);
+          console.log(d);
+          // ------------------------------------------------------
+
+
+
   useEffect(() => {
-    console.log('さっきの表示されるかテスト →', c__test1);
+    console.log('1 →', c__test2);
 
     // testName - 定数名
     // Aoyama - 型
     // 'aoyama' - 代入する値
     const testName: Aoyama = 'aoyama';
 
-    console.log(testName);
+    console.log('2 →', testName);
   }, []);
 
 
@@ -107,28 +132,11 @@ function App() {
   const [s__currentPlayer, set__currentPlayer] = useState<Player>('B');
 
   useEffect(() => {
-    console.log('s__currentPlayer →', s__currentPlayer);
+    console.log('3→', s__currentPlayer);
   }, []);
-
-/*
-  useEffect(() => {
-    console.log('s__currentPlayer →', s__currentPlayer); // B
-  }, []);
-*/
-
-/*
-  console.log('今→' + s__currentPlayer);
-*/
 
   // メッセージ
   const [s__message, set__message] = useState('黒の番です');
-
-/*
-  useEffect(() => {
-    console.log(s__message);
-  }, []);
-*/
-
 
   // ゲーム終了判定
   const [s__isGameOver, set__isGameOver] = useState(false);
@@ -164,24 +172,24 @@ function App() {
     //  }, 500); = 0.5秒後に実行
     const timer = setTimeout(() => {
       /*
-        - row：行番号
-        - col：列番号
+        - y：Y座標
+        - x：X座標
         - number：数値
 
         配列の中に次のようなオブジェクトを入れるという意味
         (例)
             [
-              { row: 2, col: 3 },
-              { row: 4, col: 5 },
+              { y: 2, x: 3 },
+              { y: 4, x: 5 },
             ]
       */
 
       // 最後の {hoge: number;}[] の [] は「この型の配列ですよ」
       //
       // 毎回空の配列を作る（前回のデータは引き継がない）
-      const validMoves: { row: number; col: number }[] = [];
+      const validMoves: { y: number; x: number }[] = [];
 
-      console.log('validMoves1 →', validMoves);
+      //console.log('validMoves1 →', validMoves);
    
      /*
         この時点では、まだ下の for 文が実行されていないので、表示結果は [] になる。
@@ -189,16 +197,31 @@ function App() {
         その後、for 文で push() していく。
       */
 
-      // 置ける場所をすべて探す
-      for (let row = 0; row < 8; row++) { // 行
-        for (let col = 0; col < 8; col++) { // 列
-          if (checkValidMove(s__board, row, col, 'W')) {
-            validMoves.push({ row, col });
+// 置ける場所をすべて探す
+for (let y = 0; y < 8; y++) { // Y座標
+  // 1回目のループ = 0行目
+  // 2回目のループ = 1行目
+  // 3回目のループ = 2行目
+  // ...
+  // 8回目のループ = 7行目
 
-            console.log(`白が置ける → row:${row}, col:${col}`);
-          }
-        }
-      }
+  for (let x = 0; x < 8; x++) { // X座標
+    // 1回目のループ = 0列目
+    // 2回目のループ = 1列目
+    // 3回目のループ = 2列目
+    // ...
+    // 8回目のループ = 7列目
+
+    // 現在のマスに白が置けるか確認
+    if (checkValidMove(s__board, y, x, 'W')) {
+
+      // 置ける場所を配列に追加
+      validMoves.push({ y, x });
+
+      console.log(`白が置ける → y:${y}, x:${x}`);
+    }
+  }
+}
 
       console.log('白が置ける場所 →', validMoves);
       console.log('置ける箇所の数 →', validMoves.length);
@@ -244,8 +267,8 @@ function App() {
       // 白の石を置く
       const newBoard = placeStone(
         s__board,
-        selectedMove.row,
-        selectedMove.col,
+        selectedMove.y,
+        selectedMove.x,
         'W',
       );
 
@@ -287,7 +310,7 @@ function App() {
   // 石を置く処理
   // ========================================
 
-  const handleCellPress = (row: number, col: number) => {
+  const handleCellPress = (y: number, x: number) => {
     // ゲーム終了後は操作できない
     if (s__isGameOver) {
       return;
@@ -299,15 +322,15 @@ function App() {
     }
 
     // 置けない場所なら何もしない
-    if (!checkValidMove(s__board, row, col, s__currentPlayer)) {
+    if (!checkValidMove(s__board, y, x, s__currentPlayer)) {
       return;
     }
 
     // 石を置いて相手の石を裏返す
     const newBoard = placeStone(
       s__board,
-      row,
-      col,
+      y,
+      x,
       s__currentPlayer,
     );
 
@@ -322,6 +345,7 @@ function App() {
 
     // 相手プレイヤーを入れる変数
     // 型を定義した変数
+    // B か W か 初期値の空 が入れれる
     let nextPlayer: Player | '初期値の空' = '初期値の空';
 
     // 現在のプレイヤーは黒？
@@ -405,6 +429,7 @@ renderCount.current++;
 
 console.log(renderCount.current + '回目のレンダリングです');
 console.log('-----------------------------');
+console.log('現在のs__board');
 console.log(s__board);
 console.log('-----------------------------');
 
@@ -429,25 +454,28 @@ console.log('-----------------------------');
 
 
         {/* これで1マス ---------------------------------------------------------       
-            - line：現在取り出した1行分の配列
-            - row_index：行番号
+            - line：現在取り出したY座標の行の配列
+            - y：Y座標
         */}
 
 
-
-        {s__board.map((line, row_index) => (
-          <View key={row_index} style={styles.row}>
+{ /*--------------------------------------------------------------------------------------------------*/ }
+{ /*--------------------------------------------------------------------------------------------------*/ }
+        {s__board.map((line, y) => (　// Y座標
+          <View key={y} style={styles.row}>
 
             {/* ---------------------------------------------------------       
-                - line：現在取り出した1行分の配列
-                - col_index：列番号
+                - line：現在取り出したY座標の行の配列
+                - x：X座標
             */}
-            {line.map((cell, col_index) => (
+            {line.map((cell, x) => ( // X座標
               <Pressable
-                key={`${row_index}-${col_index}`}
+                key={`${y}-${x}`}
                 style={styles.cell}
-                onPress={() => handleCellPress(row_index, col_index)}
+                onPress={() => handleCellPress(y, x)}
               >
+{ /*--------------------------------------------------------------------------------------------------*/ }
+{ /*--------------------------------------------------------------------------------------------------*/ }
                 {cell !== null && (
                   <View
                     style={[

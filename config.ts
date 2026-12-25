@@ -20,7 +20,7 @@ export const c__BOARD_SIZE = 8;
 */
 
 // 2次元配列
-export const c__INITIAL_BOARD: Board = [　// ← Boardは自分で付けた型の名前
+export const c__INITIAL_BOARD: Board = [// ← Boardは自分で付けた型の名前
   [null, null, null, null, null, null, null, null],
   [null, null, null, null, null, null, null, null],
   [null, null, null, null, null, null, null, null],

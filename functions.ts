@@ -1,10 +1,15 @@
+
 import type { Player } from './config';
 
 // ========================================
 // 石を調べる8方向
 // ========================================
 
-const DIRECTIONS = [
+const DIRECTIONS: [number, number][] = [
+  // 8方向全て
+  // y = 縦方向
+  // x = 横方向
+  // [ y , x ]
   [-1, -1], // 左上
   [-1, 0],  // 上
   [-1, 1],  // 右上
@@ -21,70 +26,104 @@ const DIRECTIONS = [
 
 export const checkValidMove = (
 
-    
-
-  // Player または null の2次元配列（オセロ盤面）
+  // 受け取った引数の各型を定義
+  // --------------------------------------
+  // val_1：オセロ盤面
   val_1: (Player | null)[][],
 
-  // 数字（行番号）
+  // 数字（y座標）
   val_2: number,
 
-  // 数字（列番号）
+  // 数字（x座標）
   val_3: number,
 
-  // 'B' または 'W'（現在のプレイヤー）
+  // 現在のプレイヤー
   val_4: Player,
-): boolean => { // 返り値の型
 
-    console.log('testだよ');
+): boolean => {
+
+  console.log('testだよ');
 
   // すでに石があるマスには置けない
   if (val_1[val_2][val_3] !== null) {
     return false;
   }
+  // ==================================================
+  // 石がまだ置いてないマスだけ判定   ここから
+  // ==================================================
 
-  // 相手の石
-  /*
-    : Player    Player型（BまたはW）
-    val_4 === 'B'    現在のプレイヤーは黒？
-    ? 'W'            黒なら相手は白
-    : 'B'            黒でなければ相手は黒
-  */
-  const opponent: Player = val_4 === 'B' ? 'W' : 'B';
+  // 相手の色を入れる変数(型はBかWしか入れれないPlayer)
+  let opponent: Player;
+
+  // 自分が黒なら、相手は白
+  if (val_4 === 'B') {
+    opponent = 'W';
+  } else {
+    // 自分が白なら、相手は黒
+    opponent = 'B';
+  }
 
   // 8方向を順番に調べる
-  for (const [directionRow, directionCol] of DIRECTIONS) {
-    let nextRow = val_2 + directionRow;
-    let nextCol = val_3 + directionCol;
+  for (const [y, x] of DIRECTIONS) { // DIRECTIONS配列から分割代入
 
+    // 現在しらべているマスの周囲を調べる
+    // 1回目ループ　左上
+    // 2回目ループ　上
+    // 3回目ループ　右上
+    // 4回目ループ　左
+    // 5回目ループ　右
+    // 6回目ループ　左下
+    // 7回目ループ　下
+    // 8回目ループ　右下
+    let checkY = val_2 + y;
+    let checkX = val_3 + x;
+
+    // 相手の石を見つけたらtrueにする
+    // 初期値はfalse
     let foundOpponent = false;
 
-    // 盤面の中にいる間、調べる
-    while (
-      nextRow >= 0 &&
-      nextRow < 8 &&
-      nextCol >= 0 &&
-      nextCol < 8
-    ) {
-      // 相手の石があれば先へ進む
-      if (val_1[nextRow][nextCol] === opponent) {
-        foundOpponent = true;
-      }
-      // 自分の石があれば、相手の石を挟めた
-      else if (
-        val_1[nextRow][nextCol] === val_4 &&
-        foundOpponent
-      ) {
-        return true;
-      }
-      // 空きマス、または挟めない場合
-      else {
-        break;
-      }
 
-      nextRow += directionRow;
-      nextCol += directionCol;
-    }
+
+
+
+    // 盤面の中にいる間、調べる
+    // 一番外のぐるりだけ、これで弾く
+    // checkY と checkX がどちらも 0〜7 の範囲にある間、次のマスを調べ続けるループ
+    while ( // ------------------------------------------------ start while
+      checkY >= 0 &&
+      checkY < 8 &&
+      checkX >= 0 &&
+      checkX < 8
+    ) {
+
+        // 相手の石があればtrue
+        // opponent = 'W'; または opponent = 'B';
+        // 現在調べているマスに相手の石がありました
+        if (val_1[checkY][checkX] === opponent) { // W または B と一致
+
+            foundOpponent = true; // この方向に相手の石がありました
+
+        }
+
+        // 現在調べているマスに自分の石がありました
+        else if (val_1[checkY][checkX] === val_4) {
+
+            // 自分の石のぐるりに相手の石がある
+            if (foundOpponent) {
+                return true;
+            }else{
+                // 相手の石がなければ、この方向は終了
+                break;
+            }
+        }else { // 空きマスなら終了
+            break;
+        }
+
+
+
+        checkY += y;
+        checkX += x;
+    } // ------------------------------------------------ end while
   }
 
   // どの方向でも挟めなかった
@@ -97,51 +136,55 @@ export const checkValidMove = (
 
 export const placeStone = (
   board: (Player | null)[][],
-  row: number,
-  col: number,
+  y: number,
+  x: number,
   currentPlayer: Player,
 ): (Player | null)[][] => {
+
   // 盤面をコピーする（元の盤面は変更しない）
   const newBoard = board.map(line => [...line]);
 
   // 自分の石を置く
-  newBoard[row][col] = currentPlayer;
+  newBoard[y][x] = currentPlayer;
 
   // 相手の石
   const opponent: Player = currentPlayer === 'B' ? 'W' : 'B';
 
   // 8方向を調べる
-  for (const [directionRow, directionCol] of DIRECTIONS) {
-    let nextRow = row + directionRow;
-    let nextCol = col + directionCol;
+  for (const [directionY, directionX] of DIRECTIONS) {
+
+    let nextY = y + directionY;
+    let nextX = x + directionX;
 
     const stonesToFlip: [number, number][] = [];
 
     // 相手の石が続く間、座標を記録する
     while (
-      nextRow >= 0 &&
-      nextRow < 8 &&
-      nextCol >= 0 &&
-      nextCol < 8 &&
-      newBoard[nextRow][nextCol] === opponent
+      nextY >= 0 &&
+      nextY < 8 &&
+      nextX >= 0 &&
+      nextX < 8 &&
+      newBoard[nextY][nextX] === opponent
     ) {
-      stonesToFlip.push([nextRow, nextCol]);
 
-      nextRow += directionRow;
-      nextCol += directionCol;
+      stonesToFlip.push([nextY, nextX]);
+
+      nextY += directionY;
+      nextX += directionX;
     }
 
     // 最後に自分の石があれば、間の石を裏返す
     if (
       stonesToFlip.length > 0 &&
-      nextRow >= 0 &&
-      nextRow < 8 &&
-      nextCol >= 0 &&
-      nextCol < 8 &&
-      newBoard[nextRow][nextCol] === currentPlayer
+      nextY >= 0 &&
+      nextY < 8 &&
+      nextX >= 0 &&
+      nextX < 8 &&
+      newBoard[nextY][nextX] === currentPlayer
     ) {
-      for (const [flipRow, flipCol] of stonesToFlip) {
-        newBoard[flipRow][flipCol] = currentPlayer;
+
+      for (const [flipY, flipX] of stonesToFlip) {
+        newBoard[flipY][flipX] = currentPlayer;
       }
     }
   }
@@ -152,29 +195,24 @@ export const placeStone = (
 // ========================================
 // 石を置ける場所があるか判定
 // ========================================
-/*
-    1次元配列
-    const val_1: number[] = [1, 2, 3];
 
-    2次元配列（行と列）
-    const val_2: number[][] = [
-    [1, 2, 3],
-    [4, 5, 6],
-    ];
-*/
-export const checkHasValidMove = ( // checkHasValidMove関数
-  // 第一引数
-  // 型はPlayer または null　の2次元配列
+export const checkHasValidMove = (
+
+  // 第一引数：盤面
   val_1: (Player | null)[][],
-  // 第二引数
-  // 型はPlayer
+
+  // 第二引数：プレイヤー
   val_2: Player,
-): boolean => { //返り値の型
+
+): boolean => {
+
   // 盤面のすべてのマスを調べる
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 8; col++) {
+  for (let y = 0; y < 8; y++) {
+
+    for (let x = 0; x < 8; x++) {
+
       // 置ける場所が1つでもあれば true
-      if (checkValidMove(val_1, row, col, val_2)) {
+      if (checkValidMove(val_1, y, x, val_2)) {
         return true;
       }
     }
@@ -189,19 +227,22 @@ export const checkHasValidMove = ( // checkHasValidMove関数
 // ========================================
 
 export const countStones = (
-  board: (Player | null)[][],
+  val_1: (Player | null)[][],
 ): { black: number; white: number } => {
+
   let black = 0;
   let white = 0;
 
   // 盤面のすべてのマスを調べる
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 8; col++) {
-      if (board[row][col] === 'B') {
+  for (let y = 0; y < 8; y++) {
+
+    for (let x = 0; x < 8; x++) {
+
+      if (val_1[y][x] === 'B') {
         black++;
       }
 
-      if (board[row][col] === 'W') {
+      if (val_1[y][x] === 'W') {
         white++;
       }
     }
