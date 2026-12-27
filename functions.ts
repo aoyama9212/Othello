@@ -5,7 +5,7 @@ import type { Player } from './config';
 // 石を調べる8方向
 // ========================================
 
-const DIRECTIONS: [number, number][] = [
+const CHECK360: [number, number][] = [
   // 8方向全て
   // y = 縦方向
   // x = 横方向
@@ -37,25 +37,24 @@ export const checkValidMove = (
 
   // 受け取った引数の各型を定義
   // --------------------------------------
-  // val_1：オセロ盤面
+  // s__board  オセロ盤面
   val_1: (Player | null)[][],
 
-  // 数字（y座標）
+  // y  数字（y座標）
   val_2: number,
 
-  // 数字（x座標）
+  // x  数字（x座標）
   val_3: number,
 
-  // 現在のプレイヤー
+  // 'W'または'B'  現在のプレイヤー
   val_4: Player,
 
-): boolean => {
-
-  console.log('testだよ');
+): boolean => {  // 関数の戻り値の型
 
   // すでに石があるマスには置けない
   // 石を置ける場所を調べる関数なので、
-  // すでに石が置いてある座標なら false で終了
+  // すでに石が置いてある座標なら false で終了 
+  // if( s__board [y] [x] !== null) {
   if (val_1[val_2][val_3] !== null) {
     return false;
   }
@@ -64,21 +63,21 @@ export const checkValidMove = (
   // ==================================================
 
   // 相手の色を入れる変数(型はBかWしか入れれないPlayer)
-  let opponent: Player;
+  let opponent: Player; // 初期値は未設定（undefined）
 
   // 相手の色を取得
-  // val_4 = 現在のプレイヤー
+  // val_4 = 現在のプレイヤー(自分)
 
   // 自分が黒なら、相手は白
   if (val_4 === 'B') {
-    opponent = 'W';
+    opponent = 'W'; // ここですぐ代入する
   } else {
     // 自分が白なら、相手は黒
-    opponent = 'B';
+    opponent = 'B'; // ここですぐ代入する
   }
 
   // 8方向を順番に調べる
-  for (const [y, x] of DIRECTIONS) { // DIRECTIONS配列から分割代入
+  for (const [y, x] of CHECK360) { // CHECK360配列から分割代入
 
     // 現在しらべているマスの周囲を調べる
     // 1回目ループ　左上　-1,-1
@@ -179,63 +178,120 @@ export const checkValidMove = (
 // 石を置いて、挟んだ相手の石を裏返す
 // ========================================
 
+
 export const placeStone = (
-  board: (Player | null)[][],
-  y: number,
-  x: number,
-  currentPlayer: Player,
-): (Player | null)[][] => {
+
+  // s__board  オセロ盤面
+  val_1: (Player | null)[][],
+
+  // y  数字（y座標）
+  val_2: number,
+
+  // x  数字（x座標）
+  val_3: number,
+
+  // 'W'または'B'  現在のプレイヤー
+  val_4: Player,
+
+// 1マスには黒・白・空きのいずれかが入る2次元配列
+): (Player | null)[][] => { // 関数の戻り値の型
 
   // 盤面をコピーする（元の盤面は変更しない）
-  const newBoard = board.map(line => [...line]);
+  const newBoard = val_1.map(line => [...line]);
 
   // 自分の石を置く
-  newBoard[y][x] = currentPlayer;
+  newBoard[val_2][val_3] = val_4;
 
-  // 相手の石
-  const opponent: Player = currentPlayer === 'B' ? 'W' : 'B';
+  // 相手の石を入れる変数
+  let opponent: Player; // 初期値は未設定（undefined）
+
+  // 相手の色を取得
+  // val_4 = 現在のプレイヤー
+
+  // 自分が黒なら、相手は白
+  if (val_4 === 'B') {
+    opponent = 'W';
+  } else {
+    // 自分が白なら、相手は黒
+    opponent = 'B';
+  }
 
   // 8方向を調べる
-  for (const [directionY, directionX] of DIRECTIONS) {
+  for (const [y, x] of CHECK360) { // CHECK360配列から分割代入
 
-    let nextY = y + directionY;
-    let nextX = x + directionX;
 
+    // 3 + (-1) = 2
+    let checkY = val_2 + y; // 2 → 1 → 0 → -1 → -2・・・
+
+    // 3 + (-1) = 2
+    let checkX = val_3 + x; // 2 → 1 → 0 → -1 → -2・・・　つまりさらに左上になる
+
+/*
+    - const：変数を宣言する
+    - stonesToFlip：変数名
+    - [number, number]：数字2つの型（Y座標とX座標）
+
+-------------------------------------
+[number, number][]←これで1つの型
+(数字2つのセットを複数保存できる配列)
+-------------------------------------
+
+    [
+    number,number
+    [2, 2],
+    [1, 1],
+    [0, 0],
+    ]
+
+
+    - []：最初は空の配列
+*/
     const stonesToFlip: [number, number][] = [];
 
-    // 相手の石が続く間、座標を記録する
+
+
+    
+    // 0-7のマスの間だけ確認
     while (
-      nextY >= 0 &&
-      nextY < 8 &&
-      nextX >= 0 &&
-      nextX < 8 &&
-      newBoard[nextY][nextX] === opponent
+      checkY >= 0 &&
+      checkY < 8 &&
+      checkX >= 0 &&
+      checkX < 8 &&
+      // 相手の石ならtrue
+      newBoard[checkY][checkX] === opponent
     ) {
 
-      stonesToFlip.push([nextY, nextX]);
+    　// ① 相手の石を見つけるたびに座標を記録する。
+      stonesToFlip.push([checkY, checkX]);
 
-      nextY += directionY;
-      nextX += directionX;
+      checkY += y;
+      checkX += x;
     }
+
+    console.log('stonesToFlip → ' + stonesToFlip);
+
 
     // 最後に自分の石があれば、間の石を裏返す
     if (
       stonesToFlip.length > 0 &&
-      nextY >= 0 &&
-      nextY < 8 &&
-      nextX >= 0 &&
-      nextX < 8 &&
-      newBoard[nextY][nextX] === currentPlayer
+      checkY >= 0 &&
+      checkY < 8 &&
+      checkX >= 0 &&
+      checkX < 8 &&
+      // ② その先に自分の石があるか確認する。
+      newBoard[checkY][checkX] === val_4
     ) {
 
+      // ③ 記録しておいた相手の石を自分の色に変更する。
       for (const [flipY, flipX] of stonesToFlip) {
-        newBoard[flipY][flipX] = currentPlayer;
+        newBoard[flipY][flipX] = val_4;
       }
     }
   }
 
   return newBoard;
 };
+
 
 // ========================================
 // 石を置ける場所があるか判定
@@ -244,6 +300,7 @@ export const placeStone = (
 export const checkHasValidMove = (
 
   // 第一引数：盤面
+  // 盤面の形が2次元配列、中身の種類が Player または null
   val_1: (Player | null)[][],
 
   // 第二引数：プレイヤー

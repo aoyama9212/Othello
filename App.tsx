@@ -88,6 +88,14 @@ function App() {
           [4, 5, 6],
         ];
 
+        for (const [a, b, c] of test){
+
+          console.log('a → ' + a); // 1,4
+          console.log('b → ' + b); // 2,5
+          console.log('c → ' + c); // 3,6
+
+        }
+
         //console.log('array1 → ' + test);
 
         // --------------------------------------------------------
@@ -163,7 +171,6 @@ function App() {
     if (s__currentPlayer === 'B' || s__isGameOver) {
       return;
     }
-
     // ここから下は白の番、かつ、ゲームオーバーでない場合の処理
 
 
@@ -197,31 +204,31 @@ function App() {
         その後、for 文で push() していく。
       */
 
-// 置ける場所をすべて探す
-for (let y = 0; y < 8; y++) { // Y座標
-  // 1回目のループ = 0行目
-  // 2回目のループ = 1行目
-  // 3回目のループ = 2行目
-  // ...
-  // 8回目のループ = 7行目
+      // 置ける場所をすべて探す
+      for (let y = 0; y < 8; y++) { // Y座標
+        // 1回目のループ = 0行目
+        // 2回目のループ = 1行目
+        // 3回目のループ = 2行目
+        // ...
+        // 8回目のループ = 7行目
 
-  for (let x = 0; x < 8; x++) { // X座標
-    // 1回目のループ = 0列目
-    // 2回目のループ = 1列目
-    // 3回目のループ = 2列目
-    // ...
-    // 8回目のループ = 7列目
+        for (let x = 0; x < 8; x++) { // X座標
+          // 1回目のループ = 0列目
+          // 2回目のループ = 1列目
+          // 3回目のループ = 2列目
+          // ...
+          // 8回目のループ = 7列目
 
-    // 現在のマスに白が置けるか確認
-    if (checkValidMove(s__board, y, x, 'W')) {
+          // 現在のマスに白が置けるか確認
+          if (checkValidMove(s__board, y, x, 'W')) {
 
-      // 置ける場所を配列に追加
-      validMoves.push({ y, x });
+            // 置ける場所を配列に追加
+            validMoves.push({ y, x });
 
-      console.log(`白が置ける → y:${y}, x:${x}`);
-    }
-  }
-}
+            console.log(`白が置ける → y:${y}, x:${x}`);
+          }
+        }
+      }
 
       console.log('白が置ける場所 →', validMoves);
       console.log('置ける箇所の数 →', validMoves.length);
@@ -304,38 +311,52 @@ for (let y = 0; y < 8; y++) { // Y座標
     // 画面更新時などにタイマーを解除
     return () => clearTimeout(timer);
 
-  }, [s__board, s__currentPlayer, s__isGameOver]);
+  }, [s__board, s__currentPlayer, s__isGameOver]); // 監視対象のstate（依存配列）
 
   // ========================================
   // 石を置く処理
   // ========================================
 
+  /*
+      <Pressable
+        onPress={() => handleCellPress(y, x)}
+        </Pressable> マスごとにあるボタン
+  */
   const handleCellPress = (y: number, x: number) => {
     // ゲーム終了後は操作できない
     if (s__isGameOver) {
       return;
     }
-
-    // 白CPUの番は人間が操作できない
-    if (s__currentPlayer !== 'B') {
+    // 白CPUの番は終了
+    if (s__currentPlayer === 'W') {
       return;
     }
+    //---ここから下は黒の番の時の処理----------
 
-    // 置けない場所なら何もしない
-    if (!checkValidMove(s__board, y, x, s__currentPlayer)) {
+    // 黒の番でcheckValidMove(確認係)を実行
+    // - 置けない場所なら何もしない
+    if (!checkValidMove(s__board, y, x, 'B')) {
       return;
     }
     //------------------------------------------------------------
     // 今タップしたマスに石を置けるときだけ、↓↓↓↓↓↓の処理を実行
 
+    // placeStoneは実行係
     // 石を置いて相手の石を裏返す
     const newBoard = placeStone(
       s__board,
       y,
       x,
-      s__currentPlayer,
+      s__currentPlayer, // 現在のPlayer (W または B)
     );
 
+
+
+
+
+
+
+    
     // 次のプレイヤー
     // const nextPlayer: Player =
     // カレントプレイヤー / 現在のプレイヤー（今の番の人）は黒？白？
